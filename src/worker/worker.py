@@ -34,8 +34,9 @@ async def process_task(ctx, task_id: str, photo_ids: list[str]):
         batch_ids = photo_ids[i : i + batch_size]
         photos_batch, failed_ids = await adapter.load_photos(batch_ids)
         failed_photos.extend(failed_ids)
-        batch_results = await asyncio.to_thread(ml_model, photos_batch)
+        batch_results, ml_failed_ids = await asyncio.to_thread(ml_model, photos_batch)
         num_processed += len(batch_ids)
+        failed_ids.extend(ml_failed_ids)
         results.extend(batch_results)
     logging.debug(f"finishing job {task_id}")
     await state_manager.set_state(
