@@ -17,7 +17,7 @@ class BaseMLModel:
             images (list[LoadedPhoto]): Loaded photos. NOT guaranteed to be valid photos, so errors must be handled.
 
         Returns:
-            tuple[list[BaseModel], list[FailedPhoto]]: List of results for valid photos, then list of photos that inference failed on.
+            tuple[Sequence[PhotoFeatures], list[FailedPhoto]]: List of results for valid photos, then list of photos that inference failed on.
         """
         ...
 
