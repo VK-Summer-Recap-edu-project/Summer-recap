@@ -13,6 +13,6 @@
 
 ```arq src.worker.settings.WorkerSettings```. 
 
-This is a Python module so make sure you activated the environment you installed package to.
+This is a Python module so make sure you activated the environment you installed the package to.
 
 4. Open yet another terminal and finally launch the app with ```python -m fastapi dev src/api/main.py```
