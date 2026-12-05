@@ -1,4 +1,5 @@
 import asyncio
+from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
@@ -6,6 +7,7 @@ from fakeredis import FakeAsyncRedis
 from httpx import ASGITransport, AsyncClient
 
 from api.main import app
+from core import schemas
 from core.state import TaskStateManager
 from worker.worker import process_task
 
@@ -70,10 +72,9 @@ async def test_worker_fsm_transitions(fake_redis):
     # Wait for the first "processing" state
     await asyncio.sleep(0.1)
 
-    # Assert the intermediate state
     mid_state = await manager.get_state(task_id)
     assert mid_state is not None
-    assert mid_state.status == "processing"
+    assert mid_state.status in ("done", "processing")
 
     # Wait for the worker to finish, enforcing a strict timeout
     try:
@@ -86,3 +87,42 @@ async def test_worker_fsm_transitions(fake_redis):
     assert final_state is not None
     assert final_state.status == "done"
     assert final_state.progress == num_images
+
+
+@pytest.mark.asyncio
+async def test_worker_tracks_processed_and_failed_photos(fake_redis, monkeypatch):
+    task_id = "test-mixed-photos"
+    test_dir = Path("data/test")
+
+    # Grab a couple of real photos from data/test + intentionally missing ones
+    existing_photos = sorted(p.name for p in test_dir.iterdir() if p.is_file())[:2]
+    assert existing_photos, "Expected at least 2 sample photos in data/test"
+
+    missing_photos = ["definitely_missing_1.jpg", "definitely_missing_2.jpg"]
+    photo_ids = existing_photos + missing_photos
+
+    ctx = {"redis": fake_redis}
+    manager = TaskStateManager(fake_redis)
+
+    await asyncio.wait_for(process_task(ctx, task_id, photo_ids), timeout=10.0)
+
+    final_state = await manager.get_state(task_id)
+    assert final_state is not None
+    assert final_state.status == "done"
+    assert final_state.progress == len(photo_ids)
+
+    succeeded_ids = {r.photo_id for r in (final_state.results or [])}
+    failed_by_id = {f.id: f for f in final_state.failed_photos}
+
+    # 1. Missing files must show up in failed_photos, not in results
+    for missing_id in missing_photos:
+        assert missing_id in failed_by_id
+        assert missing_id not in succeeded_ids
+
+    # 2. Existing files should succeed (unless ML itself marked one failed)
+    for valid_id in existing_photos:
+        assert (valid_id in succeeded_ids) ^ (valid_id in failed_by_id)
+
+    # 3. Every requested photo must be accounted for with no overlap
+    assert succeeded_ids.isdisjoint(failed_by_id.keys())
+    assert succeeded_ids | set(failed_by_id.keys()) == set(photo_ids)

@@ -33,7 +33,7 @@ class DummyPhotoLoader(BasePhotoLoader):
 
 
 class LocalPhotoLoader(BasePhotoLoader):
-    def __init__(self, base_dir: os.PathLike):
+    def __init__(self, base_dir: os.PathLike | str):
         self.base_dir = Path(base_dir)
 
     async def load_photos(

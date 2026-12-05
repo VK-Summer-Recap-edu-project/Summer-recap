@@ -1,4 +1,4 @@
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional, Union
 
 from pydantic import BaseModel, SerializeAsAny
 
@@ -22,9 +22,15 @@ class ColorScore(PhotoFeatures):
     blue_score: float
 
 
+# pydantic silently strips away subclass fields without this
+AnyPhotoFeatures = Union[
+    SerializeAsAny[PhotoFeatures],
+    SerializeAsAny[ColorScore],
+]
+
+
 class TaskState(BaseModel):
     status: Literal["queued", "processing", "done"]
     progress: int
-    # pydantic silently strips away subclass fields without SerializeAny
-    results: Optional[list[SerializeAsAny[PhotoFeatures]]] = None
+    results: Optional[list[AnyPhotoFeatures]] = None
     failed_photos: list[FailedPhoto] = []
