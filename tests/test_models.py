@@ -14,7 +14,11 @@ TEST_PHOTO_DIR = Path("data/test")
 
 @pytest.fixture
 async def sample_photos() -> list[schemas.LoadedPhoto]:
-    photos = [Image.open(TEST_PHOTO_DIR / path) for path in os.listdir(TEST_PHOTO_DIR)]
+    photos = [
+        Image.open(TEST_PHOTO_DIR / file)
+        for file in os.listdir(TEST_PHOTO_DIR)
+        if not file.startswith("corrupted")
+    ]
     loaded_photos = []
     img_byte_arr = io.BytesIO()
     for photo in photos:

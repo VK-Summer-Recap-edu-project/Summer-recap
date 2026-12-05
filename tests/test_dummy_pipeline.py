@@ -7,7 +7,6 @@ from fakeredis import FakeAsyncRedis
 from httpx import ASGITransport, AsyncClient
 
 from api.main import app
-from core import schemas
 from core.state import TaskStateManager
 from worker.worker import process_task
 
@@ -95,8 +94,8 @@ async def test_worker_tracks_processed_and_failed_photos(fake_redis, monkeypatch
     test_dir = Path("data/test")
 
     # Grab a couple of real photos from data/test + intentionally missing ones
-    existing_photos = sorted(p.name for p in test_dir.iterdir() if p.is_file())[:2]
-    assert existing_photos, "Expected at least 2 sample photos in data/test"
+    existing_photos = sorted(p.name for p in test_dir.iterdir() if p.is_file())
+    assert existing_photos
 
     missing_photos = ["definitely_missing_1.jpg", "definitely_missing_2.jpg"]
     photo_ids = existing_photos + missing_photos
