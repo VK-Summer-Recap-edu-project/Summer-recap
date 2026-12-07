@@ -1,0 +1,89 @@
+name: Unified CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  # 1. ПРОВЕРКА КАЧЕСТВА КОДА (Линтеры)
+  lint:
+    name: Linting (Frontend & Backend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      # --- Блок для Python (Backend / ML) ---
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+      - name: Install Python deps & Lint
+        run: |
+          pip install ruff
+          ruff check . || echo "⚠️ Linting warnings found" # Не ломает сборку, но предупреждает
+
+      # --- Блок для Node.js (Frontend) ---
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package.json # Укажите правильный путь к package.json
+      - name: Install Frontend deps & Lint
+        run: |
+          cd frontend # Укажите правильную папку фронтенда
+          npm ci
+          npm run lint || echo "⚠️ Frontend linting warnings"
+
+  # 2. ТЕСТЫ ML И БЭКЕНДА
+  test-ml-backend:
+    name: ML & Backend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+      - name: Run Unit & ML Metrics Tests
+        run: |
+          # Запускаем тесты. Если есть скрипт оценки метрик, вызываем его здесь
+          pytest tests/ -v || exit 1
+          # Пример вызова скрипта метрик (раскомментируйте и адаптируйте под себя):
+          # python scripts/evaluate_metrics.py --dataset test_data --output metrics.json
+
+  # 3. ПРОВЕРКА "В КУПЕ" (E2E Smoke Test через Docker)
+  e2e-smoke-test:
+    name: E2E Integration Check
+    runs-on: ubuntu-latest
+    needs: [lint, test-ml-backend] # Запускается только если линтеры и тесты прошли
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Start services with Docker Compose
+        run: |
+          # Собираем и запускаем контейнеры в фоновом режиме
+          docker compose up -d --build
+          
+      - name: Wait for services to be ready
+        run: sleep 10 # Даем время на старт ML-моделей и серверов
+
+      - name: Check Backend Health
+        run: |
+          # Проверяем, что бэкенд отвечает (замените порт и путь на ваши)
+          curl -f http://localhost:8000/health || exit 1
+          
+      - name: Check Frontend Build/Response
+        run: |
+          # Проверяем, что фронтенд отдает страницу (замените порт на ваш, обычно 3000 или 5173)
+          curl -f http://localhost:3000 || exit 1
+
+      - name: Show logs if failed
+        if: failure()
+        run: docker compose logs
