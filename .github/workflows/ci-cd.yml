@@ -42,7 +42,7 @@ jobs:
 
       - name: Run Ruff (check code style and errors)
         run: ruff check .
-        
+
       - name: Run Ruff (check formatting)
         run: ruff format --check .
 
