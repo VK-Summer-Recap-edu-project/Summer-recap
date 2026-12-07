@@ -23,3 +23,5 @@ fakeredis>=2.0.0
 
 agent-detector>=2.0.0
 detect-installer>=0.2.0
+
+pre-commit>=3.5.0
