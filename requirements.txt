@@ -99,7 +99,6 @@ sortedcontainers==2.4.0
 soupsieve==4.1.1
 stack-data==0.6.3
 starlette==1.10.0
--e git+https://github.com/VK-Summer-Recap-edu-project/Summer-recap@7ead2ffa5a3fce3ad620c706ad8b449c96d1dcfc#egg=summer_recap
 tinycss2==1.5.1
 tornado==6.6.1
 traitlets==5.16.1
