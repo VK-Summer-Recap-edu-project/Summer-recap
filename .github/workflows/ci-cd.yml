@@ -45,7 +45,6 @@ jobs:
 
       - name: Run Ruff (check formatting)
         run: ruff format --check .
-
   test:
     name: Run Tests
     runs-on: ubuntu-latest
