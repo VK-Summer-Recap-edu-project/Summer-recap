@@ -75,8 +75,6 @@ class ColorScoreModel(BaseMLModel):
             return self._process_single(loaded_photo)
         except (UnidentifiedImageError, OSError, ValueError) as e:
             return FailedPhoto(id=loaded_photo.id, reason=f"Invalid image: {e}")
-        except Exception as e:
-            return FailedPhoto(id=loaded_photo.id, reason=f"Inference error: {e}")
 
     def __call__(
         self, images: list[LoadedPhoto]
