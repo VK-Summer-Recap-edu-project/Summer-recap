@@ -66,7 +66,7 @@
 ```python
 class PhotoInput:
      photo_id: str
-     timestamp: int        
+     timestamp: int
      image_bytes: bytes  # compressed
 ```
 
@@ -82,7 +82,7 @@ class PhotoAnalysis:
     quality: ImageQualityMetrics
     filters: ContentFilterFlags
 
-    # Классификация на категории 
+    # Классификация на категории
     top_category: str
     features: list[CategoryScore]
 ```
@@ -96,8 +96,8 @@ class PhotoAnalysis:
 	“stats”: {“stat1”:18, “stat2”:20 TODO},
    "monthly_stats": {"june": ..., "july": ..., "august": ...},
    "categories": {
-	“category1”: [“id6”, “id7”], 
-	“category2”:... 
+	“category1”: [“id6”, “id7”],
+	“category2”:...
 	TODO
 	}
    "conclusions": [
@@ -118,7 +118,7 @@ takes
 returns
 ```json
 {
- “task_id”: uuid-1234 
+ “task_id”: uuid-1234
 }
 ```
 
