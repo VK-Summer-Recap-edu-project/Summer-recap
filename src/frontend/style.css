@@ -1,0 +1,143 @@
+:root {
+    --bg: #f8f9fa;
+    --text: #212529;
+    --primary: #0077ff;
+    --primary-hover: #005fcc;
+    --muted: #6c757d;
+    --border: #dee2e6;
+    --radius: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+}
+
+.container { width: 100%; max-width: 600px; text-align: center; }
+h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+.subtitle { color: var(--muted); margin-bottom: 2rem; }
+
+.screen { display: none; animation: fadeIn 0.4s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.info-box {
+    background: #fff3cd;
+    color: #856404;
+    padding: 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 1rem;
+}
+.btn.primary { background: var(--primary); color: white; }
+.btn.primary:hover { background: var(--primary-hover); }
+.btn.secondary { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+.spinner {
+    width: 40px; height: 40px;
+    border: 4px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1.5rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.progress-bar {
+    width: 100%; height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 1rem;
+}
+.progress-fill {
+    height: 100%; width: 0%;
+    background: var(--primary);
+    transition: width 0.3s ease;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+.stat-card {
+    background: white;
+    padding: 1rem;
+    border-radius: var(--radius);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+.stat-value { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+.stat-label { font-size: 0.875rem; color: var(--muted); }
+
+.recap-viewer { margin: 1.5rem 0; }
+.recap-hint { font-size: 0.875rem; color: var(--muted); margin-bottom: 1rem; }
+.animation-placeholder {
+    width: 100%;
+    min-height: 200px;
+    background: #222;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.recap-active {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    padding: 0;
+    min-height: 320px;
+}
+.recap-slide { position: absolute; inset: 0; }
+.recap-img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+.recap-counter {
+    position: absolute; top: 12px; right: 14px;
+    background: rgba(0,0,0,0.55); color: #fff;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 0.85rem;
+}
+.recap-progress {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 4px; background: rgba(255,255,255,0.25);
+}
+.recap-progress-fill {
+    height: 100%; width: 0%;
+    background: var(--primary);
+    transition: width 0.3s ease;
+}
+.recap-active .recap-hint {
+    position: absolute; bottom: 12px; left: 0; right: 0;
+    text-align: center; color: rgba(255,255,255,0.85);
+    font-size: 0.85rem;
+}
