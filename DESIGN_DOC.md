@@ -64,10 +64,10 @@
 
 ### Backend to ML
 ```python
-class PhotoInput:
-     photo_id: str
-     timestamp: int
-     image_bytes: bytes  # compressed
+class LoadedPhoto:
+    id: str
+    bytes: bytes
+
 ```
 
 ### ML to Backend
