@@ -67,7 +67,6 @@
 class LoadedPhoto:
     id: str
     bytes: bytes
-
 ```
 
 ### ML to Backend
