@@ -52,7 +52,7 @@ class LocalPhotoLoader(BasePhotoLoader):
                 photos_bytes.append(
                     LoadedPhoto(id=photo_id, bytes=photo_path.read_bytes())
                 )
-            except Exception as e:
+            except (OSError, FileNotFoundError) as e:
                 failed_photos.append(FailedPhoto(id=photo_id, reason=str(e)))
 
         return photos_bytes, failed_photos

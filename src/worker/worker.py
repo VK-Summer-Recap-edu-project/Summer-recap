@@ -23,9 +23,9 @@ async def process_task(ctx, task_id: str, photo_ids: list[str]) -> None:
     state_manager = TaskStateManager(redis)
     results: list[schemas.PhotoFeatures] = []
     failed_photos = []
-    logging.debug(f"processing job {task_id}")
+    logger.debug(f"processing job {task_id}")
     for i in range(0, len(photo_ids), batch_size):
-        logging.debug(f"starting batch {i}")
+        logger.debug(f"starting batch {i}")
         await state_manager.set_state(
             task_id,
             schemas.TaskState(
@@ -41,7 +41,7 @@ async def process_task(ctx, task_id: str, photo_ids: list[str]) -> None:
         num_processed += len(batch_ids)
         failed_photos.extend(ml_failed_photos)
         results.extend(batch_results)
-    logging.debug(f"finishing job {task_id}")
+    logger.debug(f"finishing job {task_id}")
     await state_manager.set_state(
         task_id,
         schemas.TaskState(

@@ -1,8 +1,9 @@
+import abc
 import io
 import random
 import time
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
-from typing import Sequence
 
 import numpy as np
 from PIL import Image, UnidentifiedImageError
@@ -10,7 +11,8 @@ from PIL import Image, UnidentifiedImageError
 from core.schemas import ColorScore, FailedPhoto, LoadedPhoto, PhotoFeatures
 
 
-class BaseMLModel:
+class BaseMLModel(abc.ABC):
+    @abc.abstractmethod
     def __call__(
         self, images: list[LoadedPhoto]
     ) -> tuple[Sequence[PhotoFeatures], list[FailedPhoto]]:
@@ -22,7 +24,6 @@ class BaseMLModel:
         Returns:
             tuple[Sequence[PhotoFeatures], list[FailedPhoto]]: List of results for valid photos, then list of photos that inference failed on.
         """
-        ...
 
 
 class DummyModel(BaseMLModel):

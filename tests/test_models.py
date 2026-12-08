@@ -38,8 +38,9 @@ def test_model_contract(
     results, failed = model(sample_photos)
 
     assert len(results) + len(failed) == len(sample_photos)
-    assert set([r.photo_id for r in results]) | set([f.id for f in failed]) == set(
-        [p.id for p in sample_photos]
-    )
+    assert {r.photo_id for r in results} | {f.id for f in failed} == {
+        p.id for p in sample_photos
+    }
+
     for r in results:
         schemas.PhotoFeatures.model_validate(r)

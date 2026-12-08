@@ -78,7 +78,7 @@ async def test_worker_fsm_transitions(fake_redis):
     # Wait for the worker to finish, enforcing a strict timeout
     try:
         await asyncio.wait_for(worker_task, timeout=5.0)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         pytest.fail("Worker timed out")
 
     # Assert the final state
