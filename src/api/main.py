@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from api.routers import tasks, photos
+from api.routers import photos, tasks
 
 logging.basicConfig(level=logging.DEBUG)
 
